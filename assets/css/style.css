@@ -1,0 +1,243 @@
+
+/* MKU EMBU ICT SUPPORT SYSTEM */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fb;
+    color: #263238;
+    line-height: 1.6;
+}
+
+.container {
+    width: 90%;
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.main-header {
+    background: #ffffff;
+    padding: 18px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.brand h2 {
+    color: #123b70;
+    font-size: 23px;
+}
+
+.brand span {
+    color: #e4a11b;
+}
+
+.brand small {
+    color: #777;
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    align-items: center;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+}
+
+.login-btn {
+    background: #123b70;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+
+/* HERO */
+
+.hero {
+    background: linear-gradient(120deg, #10376b, #1766a5);
+    color: white;
+    padding: 90px 0;
+}
+
+.hero-content {
+    text-align: center;
+}
+
+.welcome-tag {
+    color: #f5c45c;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 42px;
+    margin: 18px 0;
+}
+
+.hero p {
+    max-width: 650px;
+    margin: auto;
+    color: #e5edf7;
+}
+
+.hero-buttons {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.primary-btn,
+.secondary-btn {
+    padding: 13px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.primary-btn {
+    background: #e4a11b;
+    color: #102f56;
+}
+
+.secondary-btn {
+    border: 1px solid white;
+    color: white;
+}
+
+/* SUPPORT CATEGORIES */
+
+.support-section {
+    padding: 65px 0;
+    text-align: center;
+}
+
+.support-section h2,
+.track-section h2 {
+    color: #123b70;
+    font-size: 28px;
+}
+
+.section-description {
+    color: #777;
+    margin: 10px 0 35px;
+}
+
+.support-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.support-card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 8px;
+    border: 1px solid #e8edf3;
+    transition: 0.3s;
+}
+
+.support-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.support-card h3 {
+    color: #123b70;
+    margin-bottom: 10px;
+}
+
+.support-card p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* TRACKING */
+
+.track-section {
+    background: #eaf0f7;
+    text-align: center;
+    padding: 60px 0;
+}
+
+.track-form {
+    margin: 25px auto 0;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    max-width: 550px;
+}
+
+.track-form input {
+    flex: 1;
+    padding: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.track-form button {
+    padding: 14px 22px;
+    background: #123b70;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* FOOTER */
+
+footer {
+    background: #102f56;
+    color: white;
+    padding: 22px;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 768px) {
+
+    .header-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .hero h1 {
+        font-size: 30px;
+    }
+
+    .support-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+    }
+
+    .track-form {
+        flex-direction: column;
+    }
+}
