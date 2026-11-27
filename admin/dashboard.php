@@ -195,8 +195,9 @@ function displayStatus($status) {
         <h2>MKU ICT SUPPORT</h2>
         <p>Embu Centre — ICT Management</p>
     </div>
-
+    <a class ="logout" href="users.php">Manage ICT Users</a>
     <a class="logout" href="../auth/logout.php">Sign Out</a>
+    
 </header>
 
 <main class="container">
@@ -257,7 +258,11 @@ function displayStatus($status) {
                 <tbody>
                     <?php foreach ($recentTickets as $ticket): ?>
                         <tr>
-                            <td><?= e($ticket['ticket_number']) ?></td>
+                            <td>
+                                <a href="ticket_details.php?id=<?= (int)$ticket['id'] ?>">
+                                    <?= e($ticket['ticket_number']) ?>
+                                </a>
+                            </td>
                             <td><?= e($ticket['requester_name']) ?></td>
                             <td><?= e($ticket['registration_number']) ?></td>
                             <td><?= e($ticket['category']) ?></td>

@@ -9,6 +9,38 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+// Identify and retrieve the logged-in student.
+$loggedInStudent = false;
+$studentProfile = null;
+
+if (
+    !empty($_SESSION['user_id']) &&
+    ($_SESSION['user_role'] ?? '') === 'student'
+) {
+    $stmt = $pdo->prepare(
+        "SELECT id, full_name, registration_number, email,
+                phone, programme, school, study_mode
+         FROM users
+         WHERE id = ?
+         AND role = 'student'
+         AND account_status = 'active'
+         LIMIT 1"
+    );
+
+    $stmt->execute([(int) $_SESSION['user_id']]);
+    $studentProfile = $stmt->fetch();
+
+    if (!$studentProfile) {
+        $_SESSION = [];
+        session_destroy();
+
+        header('Location: login.php');
+        exit;
+    }
+
+    $loggedInStudent = true;
+}
+
 $categories = [
     'Internet & Wi-Fi',
     'Student Portal',
@@ -47,15 +79,39 @@ $values = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Collect and clean submitted values.
-    foreach ($values as $field => $default) {
-        $values[$field] = trim($_POST[$field] ?? '');
+    // Collect submitted information.
+    if ($loggedInStudent) {
+
+        // Use the student's registered account details.
+        // Do not trust identity details submitted through the browser.
+        $values['requester_name'] = $studentProfile['full_name'];
+        $values['registration_number'] = $studentProfile['registration_number'];
+        $values['programme'] = $studentProfile['programme'] ?? '';
+        $values['school'] = $studentProfile['school'] ?? '';
+        $values['study_mode'] = $studentProfile['study_mode'] ?? '';
+        $values['requester_email'] = $studentProfile['email'];
+        $values['requester_phone'] = $studentProfile['phone'] ?? '';
+
+        // Collect only the ticket information from the form.
+        $values['category'] = trim($_POST['category'] ?? '');
+        $values['subject'] = trim($_POST['subject'] ?? '');
+        $values['description'] = trim($_POST['description'] ?? '');
+
+    } else {
+
+        // Guest students must provide their own contact details.
+        foreach ($values as $field => $default) {
+            $values[$field] = trim($_POST[$field] ?? '');
+        }
     }
 
     // Check the security token.
     $submittedToken = $_POST['csrf_token'] ?? '';
 
-    if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+    if (
+        !is_string($submittedToken) ||
+        !hash_equals($_SESSION['csrf_token'], $submittedToken)
+    ) {
         $errors[] = 'Your form session has expired. Please refresh the page and try again.';
     }
 
@@ -145,7 +201,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         source
                     ) VALUES (
                         :ticket_number,
-                        NULL,
+                        :user_id,
                         'student',
                         :requester_name,
                         :registration_number,
@@ -166,6 +222,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $stmt->execute([
                 ':ticket_number' => $ticketNumber,
+                ':user_id' => $loggedInStudent
+                    ? (int) $studentProfile['id']
+                    : null,
                 ':requester_name' => $values['requester_name'],
                 ':registration_number' => $values['registration_number'],
                 ':programme' => $values['programme'] ?: null,
@@ -197,7 +256,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Escape output before displaying it in HTML.
 function e($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 ?>
 
@@ -331,6 +390,30 @@ function e($value) {
             font-size: 20px;
         }
 
+        .student-details {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .student-details h3 {
+            margin-top: 0;
+            color: #102f57;
+        }
+
+        .student-details p {
+            margin: 9px 0;
+            line-height: 1.5;
+        }
+
+        .student-details .notice {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
         .back-link {
             display: inline-block;
             margin-top: 20px;
@@ -417,58 +500,108 @@ function e($value) {
 
                 <div class="form-grid">
 
-                    <div class="form-group">
-                        <label for="requester_name">Full Name *</label>
-                        <input type="text" id="requester_name"
-                               name="requester_name" maxlength="150"
-                               required value="<?= e($values['requester_name']) ?>">
-                    </div>
+                    <?php if (!$loggedInStudent): ?>
 
-                    <div class="form-group">
-                        <label for="registration_number">Registration Number *</label>
-                        <input type="text" id="registration_number"
-                               name="registration_number" maxlength="50"
-                               required value="<?= e($values['registration_number']) ?>">
-                    </div>
+                        <div class="form-group">
+                            <label for="requester_name">Full Name *</label>
+                            <input type="text" id="requester_name"
+                                   name="requester_name" maxlength="150"
+                                   required value="<?= e($values['requester_name']) ?>">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="programme">Programme / Course</label>
-                        <input type="text" id="programme" name="programme"
-                               maxlength="150" value="<?= e($values['programme']) ?>">
-                    </div>
+                        <div class="form-group">
+                            <label for="registration_number">Registration Number *</label>
+                            <input type="text" id="registration_number"
+                                   name="registration_number" maxlength="50"
+                                   required value="<?= e($values['registration_number']) ?>">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="school">School / Faculty</label>
-                        <input type="text" id="school" name="school"
-                               maxlength="150" value="<?= e($values['school']) ?>">
-                    </div>
+                        <div class="form-group">
+                            <label for="programme">Programme / Course</label>
+                            <input type="text" id="programme" name="programme"
+                                   maxlength="150" value="<?= e($values['programme']) ?>">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="study_mode">Study Mode</label>
-                        <select id="study_mode" name="study_mode">
-                            <option value="">Select study mode</option>
-                            <?php foreach ($studyModes as $mode): ?>
-                                <option value="<?= e($mode) ?>"
-                                    <?= $values['study_mode'] === $mode ? 'selected' : '' ?>>
-                                    <?= e($mode) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label for="school">School / Faculty</label>
+                            <input type="text" id="school" name="school"
+                                   maxlength="150" value="<?= e($values['school']) ?>">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="requester_phone">Phone Number</label>
-                        <input type="tel" id="requester_phone"
-                               name="requester_phone" maxlength="30"
-                               value="<?= e($values['requester_phone']) ?>">
-                    </div>
+                        <div class="form-group">
+                            <label for="study_mode">Study Mode</label>
+                            <select id="study_mode" name="study_mode">
+                                <option value="">Select study mode</option>
+                                <?php foreach ($studyModes as $mode): ?>
+                                    <option value="<?= e($mode) ?>"
+                                        <?= $values['study_mode'] === $mode ? 'selected' : '' ?>>
+                                        <?= e($mode) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
 
-                    <div class="form-group full-width">
-                        <label for="requester_email">Email Address *</label>
-                        <input type="email" id="requester_email"
-                               name="requester_email" maxlength="150"
-                               required value="<?= e($values['requester_email']) ?>">
-                    </div>
+                        <div class="form-group">
+                            <label for="requester_phone">Phone Number</label>
+                            <input type="tel" id="requester_phone"
+                                   name="requester_phone" maxlength="30"
+                                   value="<?= e($values['requester_phone']) ?>">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="requester_email">Email Address *</label>
+                            <input type="email" id="requester_email"
+                                   name="requester_email" maxlength="150"
+                                   required value="<?= e($values['requester_email']) ?>">
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="form-group full-width student-details">
+                            <h3>Student Account Details</h3>
+
+                            <p>
+                                <strong>Name:</strong>
+                                <?= e($studentProfile['full_name']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Registration Number:</strong>
+                                <?= e($studentProfile['registration_number']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Programme:</strong>
+                                <?= e($studentProfile['programme']) ?>
+                            </p>
+
+                            <p>
+                                <strong>School:</strong>
+                                <?= e($studentProfile['school']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Study Mode:</strong>
+                                <?= e($studentProfile['study_mode']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>
+                                <?= e($studentProfile['email']) ?>
+                            </p>
+
+                            <p>
+                                <strong>Phone:</strong>
+                                <?= e($studentProfile['phone']) ?>
+                            </p>
+
+                            <p class="notice">
+                                These details are retrieved from your
+                                registered student account.
+                            </p>
+                        </div>
+
+                    <?php endif; ?>
 
                     <div class="form-group full-width">
                         <label for="category">ICT Support Category *</label>

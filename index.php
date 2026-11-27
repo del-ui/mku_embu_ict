@@ -34,6 +34,8 @@ $centre = "Embu Centre";
                 <a href="index.php">Home</a>
                 <a href="#support">Get Support</a>
                 <a href="#track">Track Ticket</a>
+                <a href="student/register.php">Student Registration</a>
+                <a href="student/login.php">Student Login</a>
                 <a href="auth/login.php" class="login-btn">Login</a>
             </nav>
 
@@ -63,6 +65,8 @@ $centre = "Embu Centre";
                 <a href="student/track_ticket.php" class="secondary-btn">
                     Track Existing Ticket
                 </a>
+
+                
             
             </div>
 
